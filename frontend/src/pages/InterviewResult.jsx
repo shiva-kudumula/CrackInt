@@ -6,6 +6,7 @@ function InterviewResult() {
     const location = useLocation();
 
     const interview = location.state.interview;
+    console.log("Interview Result:", interview);
    
     const totalScore = interview.questions.reduce((sum, question) => {
         return sum + question.score;

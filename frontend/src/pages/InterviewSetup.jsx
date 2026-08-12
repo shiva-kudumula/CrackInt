@@ -32,7 +32,7 @@ function InterviewSetup() {
         }
 
         const response = await axios.post(
-            "https://crackint.onrender.com/interview",
+            "http://localhost:5000/interview",
             {
                 role,
                 difficulty,

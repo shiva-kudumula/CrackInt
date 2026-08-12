@@ -28,30 +28,55 @@ Return only JSON.
     return JSON.parse(response.text);
 }
 
- async function evaluateAnswer(
-    question,
-    expectedAnswer,
-    userAnswer
-) {
-    const prompt = `
-Question:
-${question}
+ async function evaluateInterview(questions)  {
+            const interviewText = questions.map((question) => {
+                      return `
+                                Question:
+                                ${question.question}
 
-Expected Answer:
-${expectedAnswer}
+                                Expected Answer:
+                                ${question.expectedAnswer}
 
-User Answer:
-${userAnswer}
+                                User Answer:
+                                ${question.userAnswer}
+                                `;
+        }).join("\n\n");
 
-Evaluate the user's answer.
+        const prompt = `
+            You are an experienced technical interviewer.
 
-Return ONLY valid JSON.
+            Evaluate each interview answer independently.
 
-{
-  "score": <integer between 0 and 10>,
-  "feedback": "Short constructive feedback"
-}
-`;
+            Scoring Rules:
+            - Give a score between 0 and 10.
+            - Consider correctness, completeness, and technical accuracy.
+            - If the answer is empty, give a score of 0.
+            - Keep feedback short, constructive, and specific.
+
+            Interview:
+
+            ${interviewText}
+
+          Return ONLY a valid JSON array.
+
+            Return exactly one object for each interview question.
+
+            Example format:
+
+            [
+            {
+                "score": 8,
+                "feedback": "..."
+            }
+            ]
+
+            The number of objects in the array MUST equal the number of interview questions.
+
+            Do not include markdown.
+            Do not use \`\`\`.
+            Do not add explanations.
+            Return only JSON.
+            `;
 
     const response = await ai.models.generateContent({
         model: "gemini-2.5-flash",
@@ -61,12 +86,14 @@ Return ONLY valid JSON.
     .replace(/```json/g, "")
     .replace(/```/g, "")
     .trim();
-    const evaluation = JSON.parse(result);
+    const evaluations = JSON.parse(result);
 
-    return evaluation;
+    console.log("Evaluations:", evaluations);
+
+    return evaluations;
 }
 
 module.exports = {
     generateQuestions,
-    evaluateAnswer
+    evaluateInterview
 };

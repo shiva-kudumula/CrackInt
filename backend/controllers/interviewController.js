@@ -1,7 +1,7 @@
 const Interview = require("../models/Interview");
 const {
     generateQuestions,
-    evaluateAnswer,
+    evaluateInterview,
 } = require("../gemini");
 
 const createInterview = async (request, response) => {
@@ -58,20 +58,21 @@ const submitInterview = async (request, response) => {
         interview.questions = questions;
 
         await interview.save();
+
+        const evaluations = await evaluateInterview(interview.questions);
         
-       for (const question of interview.questions) {
-
-        const evaluation = await evaluateAnswer(
-            question.question,
-            question.expectedAnswer,
-            question.userAnswer
-        );
-
-        console.log(evaluation);
-
-        question.score = evaluation.score;
-        question.feedback = evaluation.feedback;
-       }
+       interview.questions.forEach((question, index) => {
+            
+                const evaluation = evaluations[index];
+           if(evaluation){
+            question.score = evaluation.score;
+            question.feedback = evaluation.feedback;
+           }
+           else {
+            question.score = 0;
+            question.feedback = "Evaluation unavailable.";
+        }
+        });
         await interview.save();
 
 

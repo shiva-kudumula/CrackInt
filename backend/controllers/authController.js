@@ -63,7 +63,8 @@ const login = async (request, response) => {
 
         response.status(200).json({
             message: "Login Successful!",
-            token
+            token,
+            name: user.name
         });
 
     } catch (error) {

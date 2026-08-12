@@ -14,18 +14,19 @@ function Login() {
     event.preventDefault();
 
   axios
-  .post("https://crackint.onrender.com/login", {
+  .post("http://localhost:5000/login", {
     email,
     password,
   })
     .then((response) => {
     localStorage.setItem("token", response.data.token);
+    localStorage.setItem("name", response.data.name);
 
     const token = localStorage.getItem("token");
     
 
     axios
-      .get("https://crackint.onrender.com/dashboard", {
+      .get("http://localhost:5000/dashboard", {
         headers: {
           Authorization: `Bearer ${token}`,
         },

@@ -1,10 +1,12 @@
 import "./Register.css";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 import  axios  from "axios";
 
 function Register() {
 
+  const navigate = useNavigate();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,14 +24,33 @@ function Register() {
   setError("");
 
   axios
-  .post("https://crackint.onrender.com/register", {
+  .post("http://localhost:5000/register", {
     name,
     email,
     password,
   })
-  .then((response) => {
-    alert(response.data);
-  })
+  .then(() => {
+
+    axios
+        .post("http://localhost:5000/login", {
+            email,
+            password,
+        })
+        .then((response) => {
+
+            localStorage.setItem("token", response.data.token);
+            localStorage.setItem("name", response.data.name);
+
+          navigate("/dashboard", {
+              state: {
+                  isNewUser: true
+              }
+          });
+        })
+        .catch((error) => {
+            console.log(error.response?.data || error.message);
+        });
+})
   .catch((error) => {
     console.log(error);
     console.log(error.response);

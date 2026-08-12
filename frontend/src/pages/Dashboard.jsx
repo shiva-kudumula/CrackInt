@@ -1,13 +1,72 @@
 import "./Dashboard.css";
-import { Link } from "react-router-dom";
+import { Link,useLocation } from "react-router-dom";
+import { useState, useEffect } from "react";
+import  axios  from "axios";
 import AuthNavbar from "../components/AuthNavbar";
 
-import { useState } from "react";
 function Dashboard() {
-  const [userName] = useState("Shiva");
-  const [totalInterviews] = useState(0);
-  const [completedInterviews] = useState(0);
-  const [averageScore] = useState(0);
+  const userName = localStorage.getItem("name");
+  const [interviews, setInterviews] = useState([]);
+  const location = useLocation();
+  const isNewUser = location.state?.isNewUser;
+
+  const totalInterviews = interviews.length;
+
+
+  const completedInterviewList = interviews.filter((interview) =>
+    interview.questions.every(
+        (question) =>
+            question.score !== undefined &&
+            question.feedback
+    )
+  );
+
+    const completedInterviews = completedInterviewList.length;
+
+  const totalScore = completedInterviewList.reduce((total, interview) => {
+    return total + interview.questions.reduce((sum, question) => {
+        return sum + question.score;
+    }, 0);
+}, 0);
+
+  const totalQuestions = completedInterviewList.reduce((total, interview) => {
+    return total + interview.questions.length;
+}, 0);
+
+const averageScore =
+    totalQuestions > 0
+        ? Math.round((totalScore / (totalQuestions * 10)) * 100)
+        : 0;
+  useEffect(() => {
+
+    async function getInterviews() {
+          try {
+
+              const token = localStorage.getItem("token");
+
+              const response = await axios.get(
+                  "http://localhost:5000/interviews",
+                  {
+                      headers: {
+                          Authorization: `Bearer ${token}`
+                      }
+                  }
+              );
+
+              console.log("Response:", response.data);
+
+              setInterviews(response.data.interviews);
+
+          } catch (error) {
+              console.log(error.response?.data || error.message);
+          }
+      }
+
+    getInterviews();
+
+}, []);
+
+
 
   return (
   <div >
@@ -15,7 +74,11 @@ function Dashboard() {
     <div>
     <div className="dashboard-header">
 
-    <h1>Welcome back, {userName} 👋</h1>
+    <h1>
+      {isNewUser
+        ? `Welcome to CrackInt, ${userName}! 🎉`
+        : `Welcome back, ${userName} 👋`}
+    </h1>
 
     <p>
         Ready to practice your next interview?

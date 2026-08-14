@@ -1,12 +1,47 @@
-import { useLocation } from "react-router-dom";
+import { useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import axios from "axios";
 import AuthNavbar from "../components/AuthNavbar";
+import "./InterviewResult.css";
 
 function InterviewResult() {
 
-    const location = useLocation();
+    const { id } = useParams();
 
-    const interview = location.state.interview;
+        const [interview, setInterview] = useState(null);
+
+        useEffect(() => {
+            async function getInterview() {
+                try {
+                    const token = localStorage.getItem("token");
+
+                    const response = await axios.get(
+                        `http://localhost:5000/interview/${id}`,
+                        {
+                            headers: {
+                                Authorization: `Bearer ${token}`
+                            }
+                        }
+                    );
+
+                    console.log("Interview Result:", response.data.interview);
+
+                    setInterview(response.data.interview);
+
+                } catch (error) {
+                    console.log(error.response?.data || error.message);
+                }
+            }
+
+            getInterview();
+        }, [id]);
+
+    
     console.log("Interview Result:", interview);
+
+    if (!interview) {
+        return <p>Loading interview...</p>;
+    }
    
     const totalScore = interview.questions.reduce((sum, question) => {
         return sum + question.score;
@@ -14,42 +49,70 @@ function InterviewResult() {
 
     const maxScore = interview.questions.length * 10;
 
-        return (
+       return (
             <div>
-                <AuthNavbar/>
-                <h1>Interview Result</h1>
+                <AuthNavbar />
 
-                <p><strong>Role:</strong> {interview.role}</p>
-
-                <p><strong>Difficulty:</strong> {interview.difficulty}</p>
-
-                <p><strong>Total Questions:</strong> {interview.questions.length}</p>
-
-                <h1><strong>Overall Score:</strong> {totalScore} / {maxScore}</h1>
                 
-                {interview.questions.map((question, index) => (
-                    <div key={question._id}>
-                        <h2>Question {index + 1}</h2>
 
-                        <p>
-                            <strong>Question:</strong> {question.question}
-                        </p>
+                <div className="interview-result-container">
 
-                        <p>
-                            <strong>Your Answer:</strong> {question.userAnswer}
-                        </p>
+                    <h1>Interview Result</h1>
 
-                        <p>
-                            <strong>Score:</strong> {question.score}/10
-                        </p>
+                     
 
-                        <p>
-                            <strong>Feedback:</strong> {question.feedback}
-                        </p>
 
-                        <hr />
+                    <div className="result-info">
+
+                        <div className="overall-score">
+                        <h2>
+                            Overall Score: {totalScore} / {maxScore}
+                        </h2>
                     </div>
-                ))}
+                        <p>
+                            <strong>Role:</strong> {interview.role}
+                        </p>
+
+                        <p>
+                            <strong>Difficulty:</strong> {interview.difficulty}
+                        </p>
+
+                        <p>
+                            <strong>Total Questions:</strong> {interview.questions.length}
+                        </p>
+                    </div>
+
+                   
+                    {interview.questions.map((question, index) => (
+                        <div
+                            className="question-result-card"
+                            key={question._id}
+                        >
+                            <h2>Question {index + 1}</h2>
+
+                            <p>
+                                <strong>Question:</strong> {question.question}
+                            </p>
+
+                            <p>
+                                <strong>Your Answer:</strong> {question.userAnswer}
+                            </p>
+
+                            <p className="question-score">
+                                Score: {question.score}/10
+                            </p>
+
+                            <p>
+                                <strong>Feedback:</strong>
+                            </p>
+
+                            <div className="question-feedback">
+                                {question.feedback}
+                            </div>
+                        </div>
+                    ))}
+
+                </div>
             </div>
         );
 }

@@ -42,6 +42,33 @@ const createInterview = async (request, response) => {
 
 };
 
+        const getInterviewById = async (request, response) => {
+            try {
+                const userId = request.user.userId;
+                const interviewId = request.params.id;
+
+                const interview = await Interview.findOne({
+                    _id: interviewId,
+                    userId: userId
+                });
+
+                if (!interview) {
+                    return response.status(404).json({
+                        message: "Interview Not Found"
+                    });
+                }
+
+                response.status(200).json({
+                    message: "Interview retrieved successfully!",
+                    interview
+                });
+
+            } catch (error) {
+                console.log(error);
+                response.status(500).send("Internal Server Error");
+            }
+        };
+
 const submitInterview = async (request, response) => {
     try {
 
@@ -91,7 +118,7 @@ const submitInterview = async (request, response) => {
 const getInterviews = async (request, response) => {
     try {
         const userId = request.user.userId;
-        const interviews = await Interview.find({ userId });
+        const interviews = await Interview.find({ userId }).sort({ _id: -1 });
         response.status(200).json({
             message: "Interviews retrieved successfully!",
             interviews,
@@ -106,4 +133,5 @@ module.exports = {
     createInterview,
     submitInterview,
     getInterviews,
+    getInterviewById,
 };

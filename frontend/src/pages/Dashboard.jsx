@@ -3,9 +3,11 @@ import { Link,useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
 import  axios  from "axios";
 import AuthNavbar from "../components/AuthNavbar";
+import InterviewCard from "../components/InterviewCard";
 
 function Dashboard() {
   const userName = localStorage.getItem("name");
+  const Name=userName ? userName.trim().split(" ")[0]: "U"; 
   const [interviews, setInterviews] = useState([]);
   const location = useLocation();
   const isNewUser = location.state?.isNewUser;
@@ -21,19 +23,19 @@ function Dashboard() {
     )
   );
 
-    const completedInterviews = completedInterviewList.length;
+  const completedInterviews = completedInterviewList.length;
 
   const totalScore = completedInterviewList.reduce((total, interview) => {
-    return total + interview.questions.reduce((sum, question) => {
-        return sum + question.score;
-    }, 0);
-}, 0);
+      return total + interview.questions.reduce((sum, question) => {
+          return sum + question.score;
+      }, 0);
+  }, 0);
 
   const totalQuestions = completedInterviewList.reduce((total, interview) => {
     return total + interview.questions.length;
-}, 0);
+  }, 0);
 
-const averageScore =
+  const averageScore =
     totalQuestions > 0
         ? Math.round((totalScore / (totalQuestions * 10)) * 100)
         : 0;
@@ -76,8 +78,8 @@ const averageScore =
 
     <h1>
       {isNewUser
-        ? `Welcome to CrackInt, ${userName}! 🎉`
-        : `Welcome back, ${userName} 👋`}
+        ? `Welcome to CrackInt, ${Name}! 🎉`
+        : `Welcome back, ${Name} 👋`}
     </h1>
 
     <p>
@@ -109,15 +111,24 @@ const averageScore =
     Start Interview
     </Link>
 
-    <hr />
+   
 
     <div className="recent-interviews">
 
-    <h3>Recent Interviews</h3>
+    <h2>Recent Interviews</h2>
 
-    <div className="recent-card">
-        <p>No interviews yet.</p>
-    </div>
+          {interviews.length === 0 ? (
+          <div className="recent-card">
+              <p>No interviews yet.</p>
+          </div>
+      ) : (
+         interviews.slice(0, 5).map((interview) => (
+            <InterviewCard
+                key={interview._id}
+                interview={interview}
+            />
+        ))
+      )}
 
     </div>
   </div>

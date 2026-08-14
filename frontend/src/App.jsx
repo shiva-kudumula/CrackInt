@@ -27,7 +27,7 @@ function App() {
             <InterviewSetup />
           </ProtectedRoute>
         } />
-        <Route path="/interview" element={
+        <Route path="/interview/:id" element={
           <ProtectedRoute>
             <Interview />
           </ProtectedRoute>
@@ -37,7 +37,7 @@ function App() {
             <History />
           </ProtectedRoute>
         } />
-        <Route path="/interview-result" element={
+        <Route path="/interview-result/:id" element={
           <ProtectedRoute>
             <InterviewResult/>
           </ProtectedRoute>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import AuthNavbar from "../components/AuthNavbar";
 import { useNavigate } from "react-router-dom";
+import InterviewCard from "../components/InterviewCard";
 
 function History() {
     const [interviews, setInterviews] = useState([]);
@@ -33,17 +34,16 @@ function History() {
         <>
             <AuthNavbar />
             <h1>Interview History</h1>
-            {
-                interviews.map((interview) => (
+            {interviews.length === 0 ? (
+                <div className="recent-card">
+                    <p>No interviews yet.</p>
+                </div>
+            ):interviews.map((interview) => (
 
-                    <div key={interview._id} >
-                        <h3>{interview.role}</h3>
-                        <p>Difficulty: {interview.difficulty}</p>
-                        <p>Questions: {interview.numberOfQuestions}</p>
-                        <button onClick={() => navigate("/interview-result", { state: { interview } })}>
-                            View Result
-                        </button>
-                    </div>
+                     <InterviewCard
+                        key={interview._id}
+                        interview={interview}
+                    />
 
                 ))
             }

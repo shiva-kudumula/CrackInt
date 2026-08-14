@@ -68,3 +68,25 @@
 
     box-shadow:0 6px 16px rgba(0,0,0,0.06);
 }
+
+.interview-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.result-btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    background-color: #2563eb;
+    color: white;
+    font-size: 14px;
+}
+
+.result-btn:hover {
+    background-color: #1d4ed8;
+}

@@ -21,6 +21,7 @@ function Login() {
     .then((response) => {
     localStorage.setItem("token", response.data.token);
     localStorage.setItem("name", response.data.name);
+    localStorage.setItem("email", response.data.email);
 
     const token = localStorage.getItem("token");
     

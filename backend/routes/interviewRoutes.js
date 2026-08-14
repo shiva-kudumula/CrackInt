@@ -6,7 +6,8 @@ const authenticateToken = require("../middleware/authenticateToken");
 const {
     createInterview,
     submitInterview,
-    getInterviews
+    getInterviews,
+    getInterviewById,
 } = require("../controllers/interviewController");
 
 router.post(
@@ -25,6 +26,12 @@ router.get(
     "/interviews",
     authenticateToken,
     getInterviews
+);
+
+router.get(
+    "/interview/:id",
+    authenticateToken,
+    getInterviewById
 );
 
 module.exports = router;

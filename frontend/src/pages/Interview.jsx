@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import AuthNavbar from "../components/AuthNavbar";
 import axios from "axios";
@@ -29,14 +29,42 @@ const downsampleToPcm16 = (samples, inputRate, outputRate = 16000) => {
 };
 
 function Interview() {
-    const location = useLocation();
+    const { id } = useParams();
     const navigate = useNavigate();
-    const interviewState = location.state;
-    const [questions, setQuestions] = useState(interviewState?.questions ?? []);
+    const [interview, setInterview] = useState(null);
+    const [questions, setQuestions] = useState(interview?.questions ?? []);
     const [currentQuestion, setCurrentQuestion] = useState(0);
     const [isRecording, setIsRecording] = useState(false);
     const [speechError, setSpeechError] = useState("");
     const [speechStatus, setSpeechStatus] = useState("");
+   
+
+    useEffect(() => {
+        async function getInterview() {
+            try {
+                const token = localStorage.getItem("token");
+
+                const response = await axios.get(
+                    `http://localhost:5000/interview/${id}`,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`
+                        }
+                    }
+                );
+
+                console.log("Interview:", response.data.interview);
+
+                setInterview(response.data.interview);
+                setQuestions(response.data.interview.questions);
+
+            } catch (error) {
+                console.log(error.response?.data || error.message);
+            }
+        }
+
+        getInterview();
+    }, [id]);
 
     const socketRef = useRef(null);
     const audioContextRef = useRef(null);
@@ -48,9 +76,9 @@ function Interview() {
     const streamingTokenRef = useRef(null);
     const tokenRequestRef = useRef(null);
 
-    const role = interviewState?.role;
-    const difficulty = interviewState?.difficulty;
-    const interviewId = interviewState?.interviewId;
+    const role = interview?.role;
+    const difficulty = interview?.difficulty;
+    const interviewId = interview?.interviewId;
     const questionText = questions[currentQuestion]?.question;
 
     const getStreamingToken = async () => {
@@ -73,9 +101,7 @@ function Interview() {
         return tokenRequestRef.current;
     };
 
-    useEffect(() => {
-        if (!interviewState) navigate("/interview-setup", { replace: true });
-    }, [interviewState, navigate]);
+    
 
     useEffect(() => {
         currentQuestionRef.current = currentQuestion;
@@ -239,7 +265,9 @@ function Interview() {
         }
     };
 
-    if (!interviewState || !questions.length) return null;
+   if (!interview) {
+        return <p>Loading interview...</p>;
+    }
 
     return (
         <div>

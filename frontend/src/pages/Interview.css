@@ -1,7 +1,51 @@
+.interview-container {
+    max-width: 1000px;
+    
+    padding: 20px 40px;
+}
+
+.interview-container h1 {
+    font-size: 38px;
+    margin-bottom: 30px;
+}
+
+.interview-info {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 20px 25px;
+    margin-bottom: 30px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+}
+
+.interview-info p {
+    margin: 8px 0;
+    font-size: 17px;
+}
+
+.question-card {
+    background: #ffffff;
+    
+   ;
+    margin-bottom: 5px;
+   
+}
+
+.question-card h2 {
+    margin-bottom: 20px;
+}
+
 .question-header {
     display: flex;
-    
     align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.question-header p {
+    font-size: 19px;
+    line-height: 1.6;
+    margin: 0;
 }
 
 .speak-btn {
@@ -9,6 +53,50 @@
     border: none;
     font-size: 24px;
     cursor: pointer;
+    flex-shrink: 0;
+}
+
+.speak-btn:hover {
+    transform: scale(1.1);
+}
+
+.interview-container textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 18px;
+    border: 1px solid #d1d5db;
+    border-radius: 12px;
+    font-size: 16px;
+    line-height: 1.6;
+    resize: vertical;
+    outline: none;
+    margin-bottom: 15px;
+}
+
+.interview-container textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.answer-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    background-color: #2563eb;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.answer-btn:hover {
+    background-color: #1d4ed8;
+}
+
+.button-container {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 20px;
 }
 
 .speech-error {
@@ -19,4 +107,66 @@
 .speech-status {
     color: #175cd3;
     margin: 0.75rem 0;
+}
+
+@media (max-width: 768px) {
+    .interview-container {
+        margin: 30px auto;
+        padding: 20px;
+    }
+
+    .interview-container h1 {
+        font-size: 30px;
+    }
+
+    .question-card {
+        padding: 20px;
+    }
+
+    .question-header {
+        align-items: flex-start;
+    }
+
+    .question-header p {
+        font-size: 17px;
+    }
+
+    .button-container {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 480px) {
+    .interview-container {
+        padding: 15px;
+    }
+
+    .interview-container h1 {
+        font-size: 26px;
+    }
+
+    .interview-info,
+    .question-card {
+        padding: 18px;
+    }
+
+    .question-header {
+        gap: 10px;
+    }
+
+    .question-header p {
+        font-size: 16px;
+    }
+
+    .interview-container textarea {
+        font-size: 15px;
+    }
+
+    .button-container {
+        justify-content: stretch;
+    }
+
+    .button-container .answer-btn {
+        flex: 1;
+    }
 }

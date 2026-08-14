@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import AuthNavbar from "../components/AuthNavbar";
 import "./InterviewResult.css";
+import Loader from "../components/Loader";
 
 function InterviewResult() {
 
@@ -16,7 +17,7 @@ function InterviewResult() {
                     const token = localStorage.getItem("token");
 
                     const response = await axios.get(
-                        `http://localhost:5000/interview/${id}`,
+                        `https://crackint.onrender.com/interview/${id}`,
                         {
                             headers: {
                                 Authorization: `Bearer ${token}`
@@ -40,7 +41,7 @@ function InterviewResult() {
     console.log("Interview Result:", interview);
 
     if (!interview) {
-        return <p>Loading interview...</p>;
+        return <><AuthNavbar /><Loader label="Loading your interview results…" /></>;
     }
    
     const totalScore = interview.questions.reduce((sum, question) => {

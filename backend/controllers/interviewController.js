@@ -129,9 +129,28 @@ const getInterviews = async (request, response) => {
     }
 };
 
+const deleteInterview = async (request, response) => {
+    try {
+        const deletedInterview = await Interview.findOneAndDelete({
+            _id: request.params.id,
+            userId: request.user.userId,
+        });
+
+        if (!deletedInterview) {
+            return response.status(404).json({ message: "Interview Not Found" });
+        }
+
+        return response.status(200).json({ message: "Interview deleted successfully" });
+    } catch (error) {
+        console.log(error);
+        return response.status(500).json({ message: "Unable to delete interview" });
+    }
+};
+
 module.exports = {
     createInterview,
     submitInterview,
     getInterviews,
     getInterviewById,
+    deleteInterview,
 };

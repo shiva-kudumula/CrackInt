@@ -8,6 +8,7 @@ const {
     submitInterview,
     getInterviews,
     getInterviewById,
+    deleteInterview,
 } = require("../controllers/interviewController");
 
 router.post(
@@ -32,6 +33,12 @@ router.get(
     "/interview/:id",
     authenticateToken,
     getInterviewById
+);
+
+router.delete(
+    "/interview/:id",
+    authenticateToken,
+    deleteInterview
 );
 
 module.exports = router;

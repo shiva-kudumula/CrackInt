@@ -1,0 +1,27 @@
+.loader {
+    min-height: 50vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    color: #2563eb;
+    font-weight: 600;
+}
+
+.loader--compact {
+    min-height: auto;
+    display: inline-flex;
+}
+
+.loader__spinner {
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 3px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: loader-spin 0.7s linear infinite;
+}
+
+@keyframes loader-spin {
+    to { transform: rotate(360deg); }
+}

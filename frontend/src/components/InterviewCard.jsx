@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import "../pages/Dashboard.css";
 
-function InterviewCard({ interview }) {
+function InterviewCard({ interview, onDelete, isDeleting = false }) {
 
     const navigate = useNavigate();
 
@@ -16,7 +16,7 @@ function InterviewCard({ interview }) {
             <h4>{interview.role}</h4>
 
             <p>
-                {interview.difficulty} • {interview.numberOfQuestions} Questions
+                {interview.difficulty} • {interview.numberOfQuestions} Questions  
             </p>
          
 
@@ -38,6 +38,16 @@ function InterviewCard({ interview }) {
                 >
                     {isCompleted ? "View Results" : "Resume"}
                 </button>
+                {onDelete && (
+                    <button
+                        className="delete-btn"
+                        type="button"
+                        disabled={isDeleting}
+                        onClick={() => onDelete(interview._id)}
+                    >
+                        {isDeleting ? "Deleting…" : "Delete"}
+                    </button>
+                )}
             </div>
         </div>
     );

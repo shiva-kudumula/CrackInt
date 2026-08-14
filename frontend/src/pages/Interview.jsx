@@ -1,8 +1,9 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import AuthNavbar from "../components/AuthNavbar";
 import axios from "axios";
 import "./Interview.css";
+import Loader from "../components/Loader";
 
 const joinTranscript = (current, next) => {
     const cleaned = next.trim();
@@ -31,21 +32,26 @@ const downsampleToPcm16 = (samples, inputRate, outputRate = 16000) => {
 function Interview() {
     const { id } = useParams();
     const navigate = useNavigate();
-    const [interview, setInterview] = useState(null);
-    const [questions, setQuestions] = useState(interview?.questions ?? []);
+    const location = useLocation();
+    const initialInterview = location.state?.interview ?? null;
+    const [interview, setInterview] = useState(initialInterview);
+    const [questions, setQuestions] = useState(initialInterview?.questions ?? []);
     const [currentQuestion, setCurrentQuestion] = useState(0);
     const [isRecording, setIsRecording] = useState(false);
     const [speechError, setSpeechError] = useState("");
     const [speechStatus, setSpeechStatus] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
    
 
     useEffect(() => {
+        if (initialInterview?._id === id) return;
+
         async function getInterview() {
             try {
                 const token = localStorage.getItem("token");
 
                 const response = await axios.get(
-                    `http://localhost:5000/interview/${id}`,
+                    `https://crackint.onrender.com/interview/${id}`,
                     {
                         headers: {
                             Authorization: `Bearer ${token}`
@@ -64,7 +70,7 @@ function Interview() {
         }
 
         getInterview();
-    }, [id]);
+    }, [id, initialInterview]);
 
     const socketRef = useRef(null);
     const audioContextRef = useRef(null);
@@ -76,9 +82,7 @@ function Interview() {
     const streamingTokenRef = useRef(null);
     const tokenRequestRef = useRef(null);
 
-    const role = interview?.role;
-    const difficulty = interview?.difficulty;
-    const interviewId = interview?.interviewId;
+    const interviewId = interview?._id;
     const questionText = questions[currentQuestion]?.question;
 
     const getStreamingToken = async () => {
@@ -86,10 +90,9 @@ function Interview() {
         if (cachedToken && cachedToken.expiresAt > Date.now()) return cachedToken.token;
 
         if (!tokenRequestRef.current) {
-            tokenRequestRef.current = axios.get("http://localhost:5000/speech-token")
+            tokenRequestRef.current = axios.get("https://crackint.onrender.com/speech-token")
                 .then((response) => {
                     const token = response.data.token;
-                    // The backend token can be redeemed for 60 seconds. Leave a small buffer.
                     streamingTokenRef.current = { token, expiresAt: Date.now() + 50_000 };
                     return token;
                 })
@@ -112,7 +115,6 @@ function Interview() {
         window.speechSynthesis.cancel();
         window.speechSynthesis.speak(new SpeechSynthesisUtterance(questionText));
         getStreamingToken().catch(() => {
-            // The start action shows a useful error if the key or backend is unavailable.
         });
         return () => window.speechSynthesis.cancel();
     }, [questionText]);
@@ -176,16 +178,12 @@ function Interview() {
             }
 
             microphoneStreamRef.current = stream;
-            // A temporary token is single-use, so never reuse it for the next recording.
             streamingTokenRef.current = null;
             const params = new URLSearchParams({
                 token,
-                // This model only transcribes English; it will not code-switch.
                 speech_model: "universal-streaming-english",
                 encoding: "pcm_s16le",
                 sample_rate: "16000",
-                // Keep raw words while the candidate is speaking; this avoids
-                // a full stop being added every time there is a short pause.
                 format_turns: "false",
             });
             const socket = new WebSocket(`wss://streaming.assemblyai.com/v3/ws?${params}`);
@@ -253,20 +251,24 @@ function Interview() {
     };
 
     const handleSubmit = async () => {
+        setIsSubmitting(true);
+        setSpeechError("");
         try {
             const response = await axios.post(
-                "http://localhost:5000/submit-interview",
+                "https://crackint.onrender.com/submit-interview",
                 { interviewId, questions },
                 { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } },
             );
-            navigate("/interview-result", { state: { interview: response.data.interview } });
+            navigate(`/interview-result/${response.data.interview._id}`);
         } catch (error) {
             console.error("Unable to submit interview:", error);
+            setSpeechError("Unable to submit your interview. Please try again.");
+            setIsSubmitting(false);
         }
     };
 
    if (!interview) {
-        return <p>Loading interview...</p>;
+        return <><AuthNavbar /><Loader label="Loading interview…" /></>;
     }
 
     return (
@@ -275,9 +277,9 @@ function Interview() {
             <div className="interview-container">
                 <h1>Interview</h1>
                 <div className="interview-info">
-                    <p><strong>Role:</strong> {role}</p>
-                    <p><strong>Difficulty:</strong> {difficulty}</p>
-                    <p><strong>Questions:</strong> {questions.length}</p>
+                   <p>
+                {interview.role} • {interview.difficulty} • {interview.numberOfQuestions} Questions  
+            </p>
                 </div>
                 <div className="question-card">
                     <h2>Question {currentQuestion + 1}</h2>
@@ -289,19 +291,19 @@ function Interview() {
                         }}>🔊</button>
                     </div>
                 </div>
-                <textarea rows="8" cols="80" value={questions[currentQuestion].userAnswer ?? ""} aria-label="Your answer" onChange={(event) => {
+                <textarea rows="8" value={questions[currentQuestion]?.userAnswer ?? ""} aria-label="Your answer" onChange={(event) => {
                     finalizedAnswerRef.current = event.target.value;
                     updateAnswer(event.target.value);
                 }} />
                 {speechError && <p className="speech-error" role="alert">{speechError}</p>}
                 {speechStatus && <p className="speech-status" role="status">{speechStatus}</p>}
-                <button className="answer-btn" type="button" onClick={isRecording ? stopRecording : startRecording}>
+                <button className="answer-btn" type="button" disabled={isSubmitting} onClick={isRecording ? stopRecording : startRecording}>
                     {isRecording ? "🛑 Stop" : "🎤 Speak"}
                 </button>
                 <div className="button-container">
-                    {currentQuestion > 0 && <button className="answer-btn" type="button" onClick={() => changeQuestion(currentQuestion - 1)}>Previous</button>}
-                    {currentQuestion < questions.length - 1 && <button className="answer-btn" type="button" onClick={() => changeQuestion(currentQuestion + 1)}>Next</button>}
-                    {currentQuestion === questions.length - 1 && <button className="answer-btn" type="button" onClick={handleSubmit}>Submit</button>}
+                    {currentQuestion > 0 && <button className="answer-btn" type="button" disabled={isSubmitting} onClick={() => changeQuestion(currentQuestion - 1)}>Previous</button>}
+                    {currentQuestion < questions.length - 1 && <button className="answer-btn" type="button" disabled={isSubmitting} onClick={() => changeQuestion(currentQuestion + 1)}>Next</button>}
+                    {currentQuestion === questions.length - 1 && <button className="answer-btn" type="button" disabled={isSubmitting} onClick={handleSubmit}>{isSubmitting ? <Loader compact label="Submitting…" /> : "Submit"}</button>}
                 </div>
             </div>
         </div>

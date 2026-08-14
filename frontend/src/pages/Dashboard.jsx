@@ -9,6 +9,7 @@ function Dashboard() {
   const userName = localStorage.getItem("name");
   const Name=userName ? userName.trim().split(" ")[0]: "U"; 
   const [interviews, setInterviews] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
   const location = useLocation();
   const isNewUser = location.state?.isNewUser;
 
@@ -47,7 +48,7 @@ function Dashboard() {
               const token = localStorage.getItem("token");
 
               const response = await axios.get(
-                  "http://localhost:5000/interviews",
+                  "https://crackint.onrender.com/interviews",
                   {
                       headers: {
                           Authorization: `Bearer ${token}`
@@ -61,6 +62,8 @@ function Dashboard() {
 
           } catch (error) {
               console.log(error.response?.data || error.message);
+          } finally {
+              setIsLoading(false);
           }
       }
 
@@ -68,12 +71,23 @@ function Dashboard() {
 
 }, []);
 
+  useEffect(() => {
+    window.history.pushState(null, "", window.location.href);
+
+    const keepOnDashboard = () => window.history.go(1);
+    window.addEventListener("popstate", keepOnDashboard);
+
+    return () => window.removeEventListener("popstate", keepOnDashboard);
+  }, []);
+
+
+
 
 
   return (
-  <div >
+  <div>
     <AuthNavbar/>
-    <div>
+    <main className="dashboard">
     <div className="dashboard-header">
 
     <h1>
@@ -108,7 +122,7 @@ function Dashboard() {
 </div>
 
     <Link to="/interview-setup" className="start-btn">
-    Start Interview
+    New Interview
     </Link>
 
    
@@ -117,7 +131,7 @@ function Dashboard() {
 
     <h2>Recent Interviews</h2>
 
-          {interviews.length === 0 ? (
+          {!isLoading && (interviews.length === 0 ? (
           <div className="recent-card">
               <p>No interviews yet.</p>
           </div>
@@ -128,10 +142,10 @@ function Dashboard() {
                 interview={interview}
             />
         ))
-      )}
+      ))}
 
     </div>
-  </div>
+    </main>
   </div>
 );
 }

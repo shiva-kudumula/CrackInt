@@ -9,16 +9,16 @@ function Login() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  function handleLogin(event) {
+  async function handleLogin(event) {
     event.preventDefault();
+    setIsLoading(true);
+    setError("");
 
-  axios
-  .post("http://localhost:5000/login", {
-    email,
-    password,
-  })
-    .then((response) => {
+    try {
+      const response = await axios.post("https://crackint.onrender.com/login", { email, password });
     localStorage.setItem("token", response.data.token);
     localStorage.setItem("name", response.data.name);
     localStorage.setItem("email", response.data.email);
@@ -26,22 +26,17 @@ function Login() {
     const token = localStorage.getItem("token");
     
 
-    axios
-      .get("http://localhost:5000/dashboard", {
+      await axios.get("https://crackint.onrender.com/dashboard", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
-      })
-      .then((response) => {
-        navigate("/dashboard");
-      })
-      .catch((error) => {
-        console.log(error.response?.data || error.message);
       });
-  })
-  .catch((error) => {
-    console.log(error.response?.data || error.message);
-  });
+      navigate("/dashboard", { replace: true });
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || requestError.response?.data || "Unable to sign in. Please check your details.");
+    } finally {
+      setIsLoading(false);
+    }
 }
   return (
     <div className="login-container">
@@ -59,6 +54,7 @@ function Login() {
           autoComplete="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
+          required
         />
 
         <br />
@@ -73,12 +69,14 @@ function Login() {
           autoComplete="current-password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
+          required
         />
 
         <br />
         <br />
 
-        <button>Login</button>
+        {error && <p className="error" role="alert">{error}</p>}
+        <button disabled={isLoading}>{isLoading ? "Signing in…" : "Login"}</button>
 
         <p className="signup-text">
             Don't have an account?{" "}

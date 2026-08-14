@@ -3,12 +3,15 @@ import { useNavigate } from "react-router-dom";
 import AuthNavbar from "../components/AuthNavbar";
 import "./InterviewSetup.css";
 import axios from "axios";
+import Loader from "../components/Loader";
 
 function InterviewSetup() {
 
     const [role, setRole] = useState("");
     const [difficulty, setDifficulty] = useState("");
     const [numberOfQuestions, setNumberOfQuestions] = useState("");
+    const [isStarting, setIsStarting] = useState(false);
+    const [error, setError] = useState("");
 
     const navigate = useNavigate();
 
@@ -17,22 +20,24 @@ function InterviewSetup() {
     try {
 
         if (role === "") {
-            alert("Please select a role");
+            setError("Please select a role.");
             return;
         }
 
         if (difficulty === "") {
-            alert("Please select a difficulty");
+            setError("Please select a difficulty.");
             return;
         }
 
         if (numberOfQuestions === "") {
-            alert("Please select the number of questions");
+            setError("Please select the number of questions.");
             return;
         }
+        setError("");
+        setIsStarting(true);
 
         const response = await axios.post(
-            "http://localhost:5000/interview",
+            "https://crackint.onrender.com/interview",
             {
                 role,
                 difficulty,
@@ -45,24 +50,20 @@ function InterviewSetup() {
             }
         );
 
-        navigate("/interview", {
-            state: {
-                role,
-                difficulty,
-                numberOfQuestions,
-                questions: response.data.questions,
-                interviewId: response.data.interview._id,
-            },
+        navigate(`/interview/${response.data.interview._id}`, {
+            state: { interview: response.data.interview },
         });
 
     } catch (error) {
-        console.log(error);
+        setError(error.response?.data?.message || "Could not create the interview. Please try again.");
+    } finally {
+        setIsStarting(false);
     }
 }
   return (
     <div>
     <AuthNavbar/>
-    <form>
+    <form className="setup-form" onSubmit={(event) => { event.preventDefault(); handleStartInterview(); }}>
       <h1>Set Up Your Interview</h1>
 
         <p className="subtitle">
@@ -216,12 +217,13 @@ function InterviewSetup() {
   </label>
 </div>
 </div>
+        {error && <p className="error" role="alert">{error}</p>}
         <button
             className="start-interview-btn"
-            type="button"
-            onClick={handleStartInterview}
+            type="submit"
+            disabled={isStarting}
         >
-            Start Interview
+            {isStarting ? <Loader compact label="Preparing questions…" /> : "Start Interview"}
         </button>
     </form>
     </div>

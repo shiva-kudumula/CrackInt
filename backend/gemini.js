@@ -88,7 +88,6 @@ Return only JSON.
     .trim();
     const evaluations = JSON.parse(result);
 
-    console.log("Evaluations:", evaluations);
 
     return evaluations;
 }

@@ -1,71 +1,26 @@
-# CrackInt
+# CrackInt · AI mock interviews
 
-### AI-Powered Mock Interview Platform
+[Try CrackInt](https://crack-int.vercel.app/) · [Interview controller](backend/controllers/interviewController.js) · [Voice flow](frontend/src/pages/Interview.jsx)
 
-CrackInt is a full-stack AI-powered mock interview platform that simulates technical interviews using **AI-generated questions, real-time speech transcription, and AI-based answer evaluation**.
+Choose a role and difficulty, answer generated questions by voice or keyboard, then review AI feedback and interview history.
 
-The platform allows users to configure an interview, answer questions using their voice, receive real-time transcription, and get AI-generated scores and feedback.
+**Engineering highlights** — Express scopes submissions to the signed-in user. Only answers are copied onto the stored questions. Gemini evaluates the responses. The browser requests a short-lived AssemblyAI token from the authenticated API and streams microphone input directly to AssemblyAI.
 
-## 🚀 Live Demo
+## Quick start
 
-https://crack-int.vercel.app
+Use Node.js 24, npm and a development MongoDB database. From the cloned repository, open two terminals.
 
-## 💻 GitHub Repository
+1. In `backend/`, run `npm ci`. Copy `.env.example` to `.env`. Set `MONGODB_URI`, a private random `JWT_SECRET`, `GEMINI_API_KEY` and, for voice, `ASSEMBLYAI_API_KEY`. Run `npm test` for offline checks, then `npm start`.
+2. In `frontend/`, run `npm ci`. Copy `.env.example` to `.env` for `VITE_API_URL=http://localhost:5000`. Run `npm run dev` and open the printed URL. Use localhost or HTTPS for microphone permissions.
+3. Register with fictional data. Start a short interview and confirm that feedback appears in history. Provider quotas may interrupt generation or transcription. Review generated advice critically.
 
-https://github.com/shiva-kudumula/CrackInt
+## Deployment and account migration
 
----
+Build `frontend/` with `npm run build`, serve `dist/` through Vercel and set `VITE_API_URL` to the API origin without an /api suffix. Run `npm start` in `backend/` on Render. Keep provider keys on the server.
 
-## ✨ Features
+**Before release**, configure a fresh random JWT secret and deploy both parts together. Existing sessions must sign in again. New passwords are hashed with scrypt. Older records are upgraded on successful login. Inactive legacy records still need a controlled migration or password reset. Back up the database before migration. Review historical logs and revoke previously issued tokens through the secret change.
 
-* 🔐 User registration and JWT authentication
-* 🛡️ Protected routes
-* 🎯 Interview configuration by role, difficulty, and number of questions
-* 🤖 AI-generated interview questions using Gemini
-* 🎙️ Real-time speech-to-text using AssemblyAI Streaming
-* 🔊 Text-to-speech for interview questions
-* 🧠 AI-based answer evaluation
-* 📊 Question-level scores and feedback
-* 📈 Overall interview score
-* 🗂️ Interview history
-* 💾 Persistent interview data using MongoDB
-* 🌐 Production deployment with Vercel, Render, and MongoDB Atlas
-
----
-
-## 🧠 How It Works
-
-The core interview pipeline is:
-
-```text
-Candidate
-   │
-   ▼
-Microphone
-   │
-   ▼
-AssemblyAI Streaming
-   │
-   ▼
-Real-time Transcript
-   │
-   ▼
-Gemini AI
-   │
-   ▼
-Answer Evaluation
-   │
-   ▼
-Score + Feedback
-   │
-   ▼
-Interview Result
-```
-
-The frontend communicates with the Express backend, which handles authentication, interview management, database operations, and AI processing.
-
----
-
+## Architecture and implementation
 ## 🏗️ Architecture
 
 ```text
@@ -286,7 +241,7 @@ CrackInt/
 │   ├── gemini.js
 │   ├── index.js
 │   ├── package.json
-│   └── .env
+│   └── .env.example
 │
 ├── frontend/
 │   ├── src/
@@ -304,96 +259,6 @@ CrackInt/
 
 ---
 
-## ⚙️ Local Setup
-
-### Prerequisites
-
-Make sure you have installed:
-
-* Node.js
-* npm
-* MongoDB or a MongoDB Atlas database
-* Git
-
-You will also need API credentials for:
-
-* Google Gemini
-* AssemblyAI
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/shiva-kudumula/CrackInt.git
-
-cd CrackInt
-```
-
-### 2. Install backend dependencies
-
-```bash
-cd backend
-npm install
-```
-
-### 3. Configure environment variables
-
-Create a `.env` file inside the `backend` directory:
-
-```env
-MONGODB_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
-GEMINI_API_KEY=your_gemini_api_key
-ASSEMBLYAI_API_KEY=your_assemblyai_api_key
-```
-
-Never commit `.env` or API keys to GitHub.
-
-### 4. Start the backend
-
-```bash
-npm start
-```
-
-### 5. Install frontend dependencies
-
-Open another terminal:
-
-```bash
-cd frontend
-npm install
-```
-
-### 6. Start the frontend
-
-```bash
-npm run dev
-```
-
-The frontend will then be available through the local Vite development server.
-
----
-
-## 🔄 Git Workflow
-
-The project uses Git for version control.
-
-Typical development workflow:
-
-```text
-Modify Code
-    ↓
-git status
-    ↓
-git add .
-    ↓
-git commit -m "Meaningful message"
-    ↓
-git push
-```
-
-Environment files, dependencies, build files, and other local-only files are excluded through `.gitignore`.
-
----
 
 ## 🧩 Key Engineering Challenges
 

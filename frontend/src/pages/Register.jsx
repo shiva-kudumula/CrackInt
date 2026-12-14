@@ -1,7 +1,7 @@
 import "./Register.css";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
+import api from "../api";
 
 function Register() {
   const navigate = useNavigate();
@@ -22,8 +22,8 @@ function Register() {
     setError("");
     setIsLoading(true);
     try {
-      await axios.post("https://crackint.onrender.com/register", { name, email, password });
-      const response = await axios.post("https://crackint.onrender.com/login", { email, password });
+      await api.post("/register", { name, email, password });
+      const response = await api.post("/login", { email, password });
       localStorage.setItem("token", response.data.token);
       localStorage.setItem("name", response.data.name);
       localStorage.setItem("email", response.data.email);

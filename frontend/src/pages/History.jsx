@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api";
 import AuthNavbar from "../components/AuthNavbar";
 import InterviewCard from "../components/InterviewCard";
 import "./Dashboard.css";
@@ -16,7 +16,7 @@ function History() {
         setDeletingId(interviewId);
         setError("");
         try {
-            await axios.delete(`https://crackint.onrender.com/interview/${interviewId}`, {
+            await api.delete(`/interview/${interviewId}`, {
                 headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
             });
             setInterviews((currentInterviews) => currentInterviews.filter(
@@ -36,7 +36,7 @@ function History() {
         const token = localStorage.getItem("token");
 
         try {
-          const response = await axios.get("https://crackint.onrender.com/interviews", {
+          const response = await api.get("/interviews", {
             headers: {
                 Authorization: `Bearer ${token}`
             }

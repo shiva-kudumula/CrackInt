@@ -1,7 +1,7 @@
 import { useState } from "react";
 import "./Login.css";
 import { Link } from "react-router-dom";
-import axios from "axios";
+import api from "../api";
 import { useNavigate } from "react-router-dom";
 
 function Login() {
@@ -18,7 +18,7 @@ function Login() {
     setError("");
 
     try {
-      const response = await axios.post("https://crackint.onrender.com/login", { email, password });
+      const response = await api.post("/login", { email, password });
     localStorage.setItem("token", response.data.token);
     localStorage.setItem("name", response.data.name);
     localStorage.setItem("email", response.data.email);
@@ -26,7 +26,7 @@ function Login() {
     const token = localStorage.getItem("token");
     
 
-      await axios.get("https://crackint.onrender.com/dashboard", {
+      await api.get("/dashboard", {
         headers: {
           Authorization: `Bearer ${token}`,
         },

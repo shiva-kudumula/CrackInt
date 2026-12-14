@@ -1,7 +1,7 @@
 import "./Dashboard.css";
 import { Link,useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
-import  axios  from "axios";
+import api from "../api";
 import AuthNavbar from "../components/AuthNavbar";
 import InterviewCard from "../components/InterviewCard";
 
@@ -47,8 +47,8 @@ function Dashboard() {
 
               const token = localStorage.getItem("token");
 
-              const response = await axios.get(
-                  "https://crackint.onrender.com/interviews",
+              const response = await api.get(
+                  "/interviews",
                   {
                       headers: {
                           Authorization: `Bearer ${token}`
@@ -56,7 +56,6 @@ function Dashboard() {
                   }
               );
 
-              console.log("Response:", response.data);
 
               setInterviews(response.data.interviews);
 

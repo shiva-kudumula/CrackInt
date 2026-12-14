@@ -1,6 +1,6 @@
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api";
 import AuthNavbar from "../components/AuthNavbar";
 import "./InterviewResult.css";
 import Loader from "../components/Loader";
@@ -16,8 +16,8 @@ function InterviewResult() {
                 try {
                     const token = localStorage.getItem("token");
 
-                    const response = await axios.get(
-                        `https://crackint.onrender.com/interview/${id}`,
+                    const response = await api.get(
+                        `/interview/${id}`,
                         {
                             headers: {
                                 Authorization: `Bearer ${token}`
@@ -25,7 +25,6 @@ function InterviewResult() {
                         }
                     );
 
-                    console.log("Interview Result:", response.data.interview);
 
                     setInterview(response.data.interview);
 
@@ -38,7 +37,6 @@ function InterviewResult() {
         }, [id]);
 
     
-    console.log("Interview Result:", interview);
 
     if (!interview) {
         return <><AuthNavbar /><Loader label="Loading your interview results…" /></>;

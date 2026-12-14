@@ -8,7 +8,7 @@ const authenticateToken = (request, response, next) => {
 
         const jwtToken = authorization.split(" ")[1];
 
-        const payload = jwt.verify(jwtToken, "crackint");
+        const payload = jwt.verify(jwtToken, process.env.JWT_SECRET);
 
         request.user = payload;
 

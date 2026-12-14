@@ -1,7 +1,7 @@
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import AuthNavbar from "../components/AuthNavbar";
-import axios from "axios";
+import api from "../api";
 import "./Interview.css";
 import Loader from "../components/Loader";
 
@@ -50,8 +50,8 @@ function Interview() {
             try {
                 const token = localStorage.getItem("token");
 
-                const response = await axios.get(
-                    `https://crackint.onrender.com/interview/${id}`,
+                const response = await api.get(
+                    `/interview/${id}`,
                     {
                         headers: {
                             Authorization: `Bearer ${token}`
@@ -59,7 +59,6 @@ function Interview() {
                     }
                 );
 
-                console.log("Interview:", response.data.interview);
 
                 setInterview(response.data.interview);
                 setQuestions(response.data.interview.questions);
@@ -90,7 +89,7 @@ function Interview() {
         if (cachedToken && cachedToken.expiresAt > Date.now()) return cachedToken.token;
 
         if (!tokenRequestRef.current) {
-            tokenRequestRef.current = axios.get("https://crackint.onrender.com/speech-token")
+            tokenRequestRef.current = api.get("/speech-token", {headers: {Authorization: `Bearer ${localStorage.getItem("token")}`}})
                 .then((response) => {
                     const token = response.data.token;
                     streamingTokenRef.current = { token, expiresAt: Date.now() + 50_000 };
@@ -254,8 +253,8 @@ function Interview() {
         setIsSubmitting(true);
         setSpeechError("");
         try {
-            const response = await axios.post(
-                "https://crackint.onrender.com/submit-interview",
+            const response = await api.post(
+                "/submit-interview",
                 { interviewId, questions },
                 { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } },
             );

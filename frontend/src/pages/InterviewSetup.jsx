@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AuthNavbar from "../components/AuthNavbar";
 import "./InterviewSetup.css";
-import axios from "axios";
+import api from "../api";
 import Loader from "../components/Loader";
 
 function InterviewSetup() {
@@ -36,8 +36,8 @@ function InterviewSetup() {
         setError("");
         setIsStarting(true);
 
-        const response = await axios.post(
-            "https://crackint.onrender.com/interview",
+        const response = await api.post(
+            "/interview",
             {
                 role,
                 difficulty,
